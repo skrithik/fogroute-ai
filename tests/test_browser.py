@@ -1,0 +1,44 @@
+﻿from contextlib import ExitStack
+import os
+import tempfile
+import threading
+from unittest import TestCase
+from unittest.mock import patch
+from playwright.sync_api import sync_playwright, expect
+from backend.local_server import ThreadingHTTPServer, LocalHandler
+
+
+class BrowserTests(TestCase):
+    def test_traveller_and_family(self):
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, DB=d+"/test.db", TABLE="", MODEL_ID=""), \
+                ThreadingHTTPServer(("127.0.0.1",0),LocalHandler) as server, sync_playwright() as pw, ExitStack() as cleanup:
+            LocalHandler.log_message = lambda *args: None
+            threading.Thread(target=server.serve_forever,daemon=True).start()
+            cleanup.callback(server.shutdown)
+            browser = pw.chromium.launch(channel="msedge")
+            page = browser.new_page(viewport={"width":1280,"height":860})
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(f"http://127.0.0.1:{server.server_port}")
+            expect(page.locator(".margin")).to_have_text("+185 min")
+            page.click("#share")
+            family = browser.new_page()
+            family.goto(page.input_value("#link"))
+            expect(family.locator("#family")).to_contain_text("Original train")
+            page.click("dialog button")
+            page.click("[data-mode=fog]")
+            expect(page.locator(".margin")).to_have_text("-10 min")
+            page.click("#explain")
+            expect(page.locator("#why")).to_contain_text("Local rules")
+            page.click("[data-index='1']")
+            expect(family.locator("#family")).to_contain_text("Night train",timeout=10000)
+            page.set_viewport_size({"width":360,"height":800})
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            page.select_option("[name=hub]","Kanpur")
+            page.click("form button")
+            expect(page.locator(".map")).to_contain_text("Kanpur")
+            page.click("#stop")
+            page.click("[data-mode=clear]")
+            expect(page.locator(".margin")).to_have_text("+185 min")
+            self.assertFalse(errors)
+            browser.close()
