@@ -10,6 +10,14 @@ Built for **WeMakeDevs Winter Hacks 2026** with AWS Builder Center.
 
 > **Demo data** — Train and bus services, fares and delays are simulated. Live weather uses current conditions at the interchange. Confirm travel plans with the operator.
 
+## English / हिन्दी
+
+Choose **हिन्दी** in the header to switch languages without losing the selected journey or requesting another AI tip. The browser remembers your choice. A family link created in Hindi opens in Hindi, and the viewer can switch independently.
+
+**हिन्दी में आज़माएँ** — ऊपर भाषा की सूची में **हिन्दी** चुनें। फिर **कोहरा दिखाएँ** दबाएँ और **प्राथमिकता** में **सबसे कम किराया** चुनकर देखें कि कौन सी ट्रेन सुझाई जाती है।
+
+[View the Hindi planner](docs/screenshots/hindi.png)
+
 ## Try the winter journey
 
 1. **Plan a clear day.** Keep Delhi → Lucknow → Patna, leave at 04:00 IST and allow 25 minutes to change platforms. A 10:30 arrival leaves 185 minutes to spare before the 14:00 departure.
