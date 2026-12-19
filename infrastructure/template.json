@@ -1,0 +1,126 @@
+﻿{
+  "Transform": "AWS::Serverless-2016-10-31",
+  "Description": "FogRoute demo",
+  "Parameters": {
+    "ModelId": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "[a-zA-Z0-9.:-]*"
+    }
+  },
+  "Conditions": {
+    "EnableModel": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "ModelId"
+            },
+            ""
+          ]
+        }
+      ]
+    }
+  },
+  "Resources": {
+    "Trips": {
+      "Type": "AWS::DynamoDB::Table",
+      "Properties": {
+        "BillingMode": "PAY_PER_REQUEST",
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "id",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "id",
+            "KeyType": "HASH"
+          }
+        ],
+        "TimeToLiveSpecification": {
+          "AttributeName": "ttl",
+          "Enabled": true
+        }
+      }
+    },
+    "Planner": {
+      "Type": "AWS::Serverless::Function",
+      "Properties": {
+        "CodeUri": "../build/fogroute.zip",
+        "Runtime": "python3.13",
+        "Handler": "backend.api.handler",
+        "Timeout": 25,
+        "MemorySize": 256,
+        "Environment": {
+          "Variables": {
+            "TABLE": {
+              "Ref": "Trips"
+            },
+            "MODEL_ID": {
+              "Ref": "ModelId"
+            }
+          }
+        },
+        "Policies": [
+          {
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem",
+                  "dynamodb:PutItem"
+                ],
+                "Resource": {
+                  "Fn::GetAtt": [
+                    "Trips",
+                    "Arn"
+                  ]
+                }
+              },
+              {
+                "Fn::If": [
+                  "EnableModel",
+                  {
+                    "Effect": "Allow",
+                    "Action": "bedrock:InvokeModel",
+                    "Resource": {
+                      "Fn::Sub": "arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${ModelId}"
+                    }
+                  },
+                  {
+                    "Ref": "AWS::NoValue"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "Events": {
+          "Web": {
+            "Type": "HttpApi",
+            "Properties": {
+              "Path": "/",
+              "Method": "GET"
+            }
+          },
+          "Routes": {
+            "Type": "HttpApi",
+            "Properties": {
+              "Path": "/{proxy+}",
+              "Method": "ANY"
+            }
+          }
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "Url": {
+      "Value": {
+        "Fn::Sub": "https://${ServerlessHttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/"
+      }
+    }
+  }
+}

@@ -3,5 +3,5 @@ __pycache__/
 *.db*
 .aws-sam/
 .env
+build/
 *.zip
-*.png
