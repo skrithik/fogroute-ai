@@ -6,6 +6,14 @@
       "Type": "String",
       "Default": "",
       "AllowedPattern": "[a-zA-Z0-9.:-]*"
+    },
+    "EnableGemini": {
+      "Type": "String",
+      "Default": "no",
+      "AllowedValues": [
+        "yes",
+        "no"
+      ]
     }
   },
   "Conditions": {
@@ -19,6 +27,14 @@
             ""
           ]
         }
+      ]
+    },
+    "UseGemini": {
+      "Fn::Equals": [
+        {
+          "Ref": "EnableGemini"
+        },
+        "yes"
       ]
     }
   },
@@ -60,6 +76,13 @@
             },
             "MODEL_ID": {
               "Ref": "ModelId"
+            },
+            "GEMINI_PARAMETER": {
+              "Fn::If": [
+                "UseGemini",
+                "/fogroute/demo/gemini-key",
+                ""
+              ]
             }
           }
         },
@@ -88,6 +111,21 @@
                     "Action": "bedrock:InvokeModel",
                     "Resource": {
                       "Fn::Sub": "arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${ModelId}"
+                    }
+                  },
+                  {
+                    "Ref": "AWS::NoValue"
+                  }
+                ]
+              },
+              {
+                "Fn::If": [
+                  "UseGemini",
+                  {
+                    "Effect": "Allow",
+                    "Action": "ssm:GetParameter",
+                    "Resource": {
+                      "Fn::Sub": "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/fogroute/demo/gemini-key"
                     }
                   },
                   {

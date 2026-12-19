@@ -1,6 +1,7 @@
 ﻿import json
 import os
 import re
+from http.client import HTTPSConnection
 from pathlib import Path
 from .journey import plan
 from .storage import client, publish, read
@@ -43,16 +44,43 @@ def comparison(result):
             f"and arrives {abs(diff)//60} h {abs(diff)%60} min {'later' if diff > 0 else 'earlier'}.")
 
 
+def gemini(prompt):
+    key = client("ssm").get_parameter(
+        Name=os.environ["GEMINI_PARAMETER"], WithDecryption=True)["Parameter"]["Value"]
+    connection = HTTPSConnection("generativelanguage.googleapis.com", timeout=10)
+    try:
+        payload = dict(contents=[dict(parts=[dict(text=prompt)])],
+                       generationConfig=dict(maxOutputTokens=512))
+        connection.request("POST", "/v1beta/models/gemini-3.1-flash-lite:generateContent",
+                           body=json.dumps(payload),
+                           headers={"Content-Type":"application/json", "x-goog-api-key":key})
+        response = connection.getresponse()
+        if response.status != 200:
+            print("Gemini HTTP status", response.status)
+            return None
+        candidate = json.load(response)["candidates"][0]
+        if candidate.get("finishReason") != "STOP":
+            return None
+        text = " ".join(part["text"] for part in candidate["content"]["parts"]
+                        if not part.get("thought") and "text" in part).strip()
+        if text and len(text) <= 650 and key not in text:
+            return dict(source="Google Gemini", text=text)
+    finally:
+        connection.close()
+
+
 def explain(result):
     if result["visibility"] is None:
         return dict(source="Local rules", text=result["advice"])
     facts = comparison(result)
-    if os.getenv("MODEL_ID"):
+    if os.getenv("GEMINI_PARAMETER") or os.getenv("MODEL_ID"):
         try:
             reserve_request()
             prompt = ("Explain this simulated choice in two short plain-text sentences. "
                       "Keep the exact numbers and service names. Do not add facts. "
                       + facts + " " + result["advice"])
+            if os.getenv("GEMINI_PARAMETER"):
+                return gemini(prompt) or dict(source="Local rules", text=facts)
             reply = client("bedrock-runtime").converse(
                 modelId=os.environ["MODEL_ID"], messages=[dict(role="user",content=[dict(text=prompt)])],
                 inferenceConfig=dict(maxTokens=128, temperature=0))
@@ -60,7 +88,7 @@ def explain(result):
             if text and reply.get("stopReason", "end_turn") == "end_turn":
                 return dict(source="Amazon Bedrock", text=text)
         except Exception as exc:
-            print("Bedrock fallback:", type(exc).__name__)
+            print("Explanation fallback:", type(exc).__name__)
     return dict(source="Local rules", text=facts)
 
 

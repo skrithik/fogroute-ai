@@ -1,0 +1,39 @@
+﻿import io
+import json
+import os
+from unittest import TestCase
+from unittest.mock import patch
+from backend.api import api
+from tests.test_journey import TRIP
+
+
+@patch.dict(os.environ, GEMINI_PARAMETER="/fogroute/demo/gemini-key", TABLE="Trips")
+@patch("backend.api.HTTPSConnection")
+@patch("backend.api.client")
+class GeminiTests(TestCase):
+    def test_request(self, client, connection):
+        client.return_value.get_parameter.return_value = {"Parameter":{"Value":"test-secret"}}
+        parts = [{"thought":True,"text":"internal"}, {"text":"Sample explanation"}]
+        response = io.BytesIO(json.dumps({"candidates":[dict(finishReason="STOP",
+                                                             content=dict(parts=parts))]}).encode())
+        response.status = 200
+        connection.return_value.getresponse.return_value = response
+        _, reply = api("POST","/api/explain",dict(TRIP,mode="fog",secret="private-token"))
+        self.assertEqual(reply,dict(source="Google Gemini",text="Sample explanation"))
+        client.return_value.update_item.assert_called_once()
+        client.return_value.get_parameter.assert_called_once_with(
+            Name="/fogroute/demo/gemini-key", WithDecryption=True)
+        request = connection.return_value.request.call_args.kwargs
+        self.assertNotIn("private-token",request["body"])
+        self.assertNotIn("test-secret",request["body"])
+        self.assertEqual(request["headers"]["x-goog-api-key"],"test-secret")
+
+    def test_rate_limit(self, client, connection):
+        client.return_value.get_parameter.return_value = {"Parameter":{"Value":"test-secret"}}
+        connection.return_value.getresponse.return_value.status = 429
+        self.assertEqual(api("POST","/api/explain",TRIP)[1]["source"],"Local rules")
+
+    def test_missing_parameter(self, client, connection):
+        client.return_value.get_parameter.side_effect = RuntimeError()
+        self.assertEqual(api("POST","/api/explain",TRIP)[1]["source"],"Local rules")
+        connection.assert_not_called()
