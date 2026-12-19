@@ -1,5 +1,6 @@
 ﻿from contextlib import ExitStack
 import os
+import re
 import tempfile
 import threading
 from unittest import TestCase
@@ -33,6 +34,10 @@ class BrowserTests(TestCase):
             page.click("dialog button")
             page.click("[data-mode=fog]")
             expect(page.locator(".margin")).to_have_text("-10 min")
+            expect(page.locator(".timeline li b")).to_have_text(
+                [re.compile(".*"+t+"$") for t in ["13:45","14:00","14:10","15:45","21:20"]])
+            expect(page.locator(".option").first).to_contain_text("Fastest")
+            expect(page.locator(".option").last).to_contain_text("Cheapest")
             expect(page.locator(".mist")).to_have_count(1)
             page.click("#explain")
             expect(page.locator("#why")).to_contain_text("10 min short")
@@ -42,6 +47,7 @@ class BrowserTests(TestCase):
             page.click("#explain")
             expect(page.locator("#why")).to_have_text("Check the departure board.")
             page.click("[data-index='1']")
+            expect(page.locator(".timeline .finish")).to_contain_text("03:10")
             expect(family.locator("#family")).to_contain_text("Night train",timeout=10000)
             page.set_viewport_size({"width":360,"height":800})
             self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))

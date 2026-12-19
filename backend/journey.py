@@ -75,4 +75,4 @@ def plan(p):
         status, advice = "Unknown", "Weather unavailable. Switch to a sample scenario or retry."
     return dict(visibility=vis, temp=temp, stamp=stamp, delay=delay, margin=margin,
                 status=status, options=options, pick=pick, advice=advice,
-                scheduled=at(0), expected=at(delay), connection=at(210))
+                ready=at(delay+transfer), scheduled=at(0), expected=at(delay), connection=at(210))

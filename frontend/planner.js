@@ -17,10 +17,32 @@ async function run(fn){
  try{await fn()}catch(e){$('#error').textContent=e.message}
  finally{busy=false;document.querySelectorAll('button,form input,select').forEach(el=>el.disabled=false)}
 }
+function timeline(p,r){
+ const row=(label,time,kind='')=>`<li class="${kind}"><span>${label}</span><b>${time}</b></li>`
+ if(r.visibility===null)return ''
+ const items=[row('Arrive in '+p.hub,r.delay?'<s>'+r.scheduled.slice(-5)+'</s> '+r.expected:r.expected)]
+ const ready=row('Ready after '+Number(p.transfer)+' min',r.ready)
+ const original=row('Original train departs',r.connection,r.margin<0?'lost':'')
+ if(r.margin<0)items.push(original,ready)
+ else {
+   items.push(ready)
+   if(r.pick.name!=='Original train')items.push(original)
+ }
+ items.push(row('Board '+r.pick.name,r.pick.leave,'board'),row('Reach '+p.end,r.pick.arrival,'finish'))
+ return '<ol class="timeline" aria-label="Journey timeline in IST">'+items.join('')+'</ol>'
+}
+
+function labels(o,i,options){
+ const tags=[]
+ if(i===0)tags.push('Recommended')
+ if(o.arrival_minutes===Math.min(...options.map(item=>item.arrival_minutes)))tags.push('Fastest')
+ if(o.cost===Math.min(...options.map(item=>item.cost)))tags.push('Cheapest')
+ return tags.map(name=>'<span class="tag">'+name+'</span>').join('')||'Alternative'
+}
+
 function render(p,r){
  const bad=r.status!=='On track'
  const metric=(title,val)=>'<div><small>'+title+'</small><b>'+val+'</b></div>'
- const line=(title,val)=>'<div class="line row"><p>'+title+'</p><b>'+val+'</b></div>'
  const unknown=r.visibility===null
  results.innerHTML=`<div class="grid">
  <section class="map"><div class="row"><h2>${p.start} → ${p.end}</h2><small>${names[p.mode]}</small></div>
@@ -29,12 +51,12 @@ function render(p,r){
  <small>Tap a city for details · Illustrative links · Rivers by Natural Earth</small></section>
  <section><div class="row"><h2>Original connection</h2><span class="badge ${bad?'warn':''}">${r.status}</span></div>
  <div class="margin ${bad?'negative':''}">${unknown?'Unavailable':(r.margin>0?'+':'')+r.margin+' min'}</div>
- <p>${unknown?'Current weather could not be loaded.':r.margin<0?'Shortfall after changing platforms':'Spare time after changing platforms'}</p><br>
- ${line('Scheduled arrival',r.scheduled)}${line('Expected arrival',unknown?'Unknown':r.expected)}${line('Transfer needed',Number(p.transfer)+' min')}${line('Next departure',r.connection)}
+ <p>${unknown?'Current weather could not be loaded.':r.margin<0?'Shortfall after changing platforms':'Spare time after changing platforms'}</p>
+ ${timeline(p,r)}
  </section></div>
  <section id="options"><div class="row"><h2>Journey options</h2><button id="explain">✧ Explain choice</button></div>
  <p>${r.advice}</p><div id="why" class="note" hidden></div><br>
- ${unknown?'':r.options.map((o,i)=>`<div class="option"><div><b>${o.name}</b><small class="blue">${i===0?'Recommended':'Alternative'}</small></div>${metric('Leaves '+p.hub,o.leave)}${metric('Arrives '+p.end,o.arrival)}${metric('Buffer',o.buffer+' min')}${metric('Extra','₹'+o.cost)}<button data-index="${i}" class="${o.name===r.pick.name?'primary':''}">${o.name===r.pick.name?'✓ Selected':'Choose'}</button></div>`).join('')}
+ ${unknown?'':r.options.map((o,i)=>`<div class="option ${o.name===r.pick.name?'chosen':''}"><div><b>${o.name}</b><small class="blue">${labels(o,i,r.options)}</small></div>${metric('Leaves '+p.hub,o.leave)}${metric('Arrives '+p.end,o.arrival)}${metric('Buffer',o.buffer+' min')}${metric('Extra','₹'+o.cost)}<button data-index="${i}" class="${o.name===r.pick.name?'primary':''}">${o.name===r.pick.name?'✓ Selected':'Choose'}</button></div>`).join('')}
  <small>Ranked by arrival, extra cost and transfer buffer. ${!unknown&&r.visibility<200?'Bus excluded below 200 m visibility.':''} ${key?'Family sharing on · ':''}</small>${key?'<button id="stop">Stop updates</button>':''}</section>`
  bindRouteMap(p,r)
  document.querySelectorAll('[data-index]').forEach(btn=>btn.onclick=()=>update({...p,choice:r.options[btn.dataset.index].name}))
