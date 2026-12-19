@@ -29,7 +29,12 @@ class BrowserTests(TestCase):
             page.click("[data-mode=fog]")
             expect(page.locator(".margin")).to_have_text("-10 min")
             page.click("#explain")
-            expect(page.locator("#why")).to_contain_text("Local rules")
+            expect(page.locator("#why")).to_contain_text("10 min short")
+            expect(page.locator("#why")).not_to_contain_text("Local rules")
+            page.route("**/api/explain", lambda route: route.fulfill(
+                json={"source":"Google Gemini tip", "text":"Check the departure board."}))
+            page.click("#explain")
+            expect(page.locator("#why")).to_have_text("Check the departure board.")
             page.click("[data-index='1']")
             expect(family.locator("#family")).to_contain_text("Night train",timeout=10000)
             page.set_viewport_size({"width":360,"height":800})

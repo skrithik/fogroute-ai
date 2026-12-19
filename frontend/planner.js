@@ -50,7 +50,7 @@ function render(p,r){
  $('#explain').onclick=()=>run(async()=>{
  const x=await request('explain',p)
  $('#why').hidden=false
- $('#why').textContent=x.source+' · '+x.text
+ $('#why').textContent=x.text
  })
  if(key)$('#stop').onclick=()=>{key=null;render(p,r)}
 }
