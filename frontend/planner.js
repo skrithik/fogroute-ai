@@ -18,25 +18,15 @@ async function run(fn){
  finally{busy=false;document.querySelectorAll('button,form input,select').forEach(el=>el.disabled=false)}
 }
 function render(p,r){
- const bad=r.status!=='On track',color=bad?'#ffac69':'#54dfbe'
+ const bad=r.status!=='On track'
  const metric=(title,val)=>'<div><small>'+title+'</small><b>'+val+'</b></div>'
  const line=(title,val)=>'<div class="line row"><p>'+title+'</p><b>'+val+'</b></div>'
  const unknown=r.visibility===null
- const contours=Array.from({length:28},(_,i)=>'<path transform="translate(0 '+(i*11-140)+')" d="M-20 110Q90 190 160 120T350 120T550 80T730 100"/>').join('')
  results.innerHTML=`<div class="grid">
  <section class="map"><div class="row"><h2>${p.start} → ${p.end}</h2><small>${names[p.mode]}</small></div>
- <svg viewBox="0 0 640 205" role="img" aria-label="Schematic route via ${p.hub}">
- <defs><radialGradient id="glow"><stop stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient></defs>
- <g stroke="#96c6ec" stroke-opacity=".09" fill="none">${contours}</g>
- <circle cx="314" cy="115" r="115" fill="url(#glow)"/>
- <g fill="none" stroke="${color}" stroke-opacity=".32"><circle cx="314" cy="115" r="42"/><circle cx="314" cy="115" r="71" stroke-dasharray="4 5"/></g>
- <g stroke-width="5" fill="none" stroke-linecap="round"><path stroke="${color}" d="M60 66C162 66 176 155 314 115"/><path stroke="#94bfff" stroke-dasharray="9 10" d="M314 115C430 80 487 154 576 143"/></g>
- <g stroke="white" stroke-width="4" fill="#155ee8"><circle cx="60" cy="66" r="9"/><circle cx="314" cy="115" r="11" fill="${color}"/><circle cx="576" cy="143" r="9"/></g>
- <g fill="white" font-size="23" font-weight="600" text-anchor="middle"><text x="60" y="41">${p.start}</text><text x="314" y="161">${p.hub}</text><text x="576" y="116">${p.end}</text></g>
- <g fill="#d1e6fe" text-anchor="middle" font-size="18"><text x="60" y="107">${p.depart.slice(-5)}</text><text x="314" y="186">${unknown?'—':r.expected.slice(-5)}</text><text x="576" y="184">${unknown?'—':r.pick.arrival.slice(-5)}</text></g>
- <g stroke="${color}" stroke-width="4" stroke-linecap="round"><path d="M293 53h38M300 63h39M291 73h32"/></g></svg>
+ ${routeMap(p,r)}
  <div class="weather">${metric('Visibility',unknown?'—':r.visibility+' m')}${metric('Temperature',unknown?'—':r.temp+'°C')}${metric('Modelled delay',unknown?'—':'+'+r.delay+' min')}</div>
- <small>${p.hub} · ${r.stamp} · Schematic route</small></section>
+ <small>Tap a city for details · Illustrative links · Rivers by Natural Earth</small></section>
  <section><div class="row"><h2>Original connection</h2><span class="badge ${bad?'warn':''}">${r.status}</span></div>
  <div class="margin ${bad?'negative':''}">${unknown?'Unavailable':(r.margin>0?'+':'')+r.margin+' min'}</div>
  <p>${unknown?'Current weather could not be loaded.':r.margin<0?'Shortfall after changing platforms':'Spare time after changing platforms'}</p><br>
@@ -46,6 +36,7 @@ function render(p,r){
  <p>${r.advice}</p><div id="why" class="note" hidden></div><br>
  ${unknown?'':r.options.map((o,i)=>`<div class="option"><div><b>${o.name}</b><small class="blue">${i===0?'Recommended':'Alternative'}</small></div>${metric('Leaves '+p.hub,o.leave)}${metric('Arrives '+p.end,o.arrival)}${metric('Buffer',o.buffer+' min')}${metric('Extra','₹'+o.cost)}<button data-index="${i}" class="${o.name===r.pick.name?'primary':''}">${o.name===r.pick.name?'✓ Selected':'Choose'}</button></div>`).join('')}
  <small>Ranked by arrival, extra cost and transfer buffer. ${!unknown&&r.visibility<200?'Bus excluded below 200 m visibility.':''} ${key?'Family sharing on · ':''}</small>${key?'<button id="stop">Stop updates</button>':''}</section>`
+ bindRouteMap(p,r)
  document.querySelectorAll('[data-index]').forEach(btn=>btn.onclick=()=>update({...p,choice:r.options[btn.dataset.index].name}))
  $('#explain').onclick=()=>run(async()=>{
  const x=await request('explain',p)

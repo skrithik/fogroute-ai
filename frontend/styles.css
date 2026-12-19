@@ -37,7 +37,18 @@ form button{height:44px}
 .map small{color:#afc9df}
 .map svg{width:100%;position:relative}
 .map .row{position:relative}
-.map:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#46759170,transparent 65%),linear-gradient(#91c4ff0b 1px,transparent 1px),linear-gradient(90deg,#91c4ff0b 1px,transparent 1px);background-size:auto,34px 34px,34px 34px}
+.map{background:radial-gradient(ellipse at 50% 45%,#214b69,#102942 85%)}
+.geo{display:block;max-height:277px;margin:5px auto}
+.pin{cursor:pointer;outline:none}
+.pin .halo{opacity:0}
+.pin:is(:hover,:focus-visible,[aria-pressed=true]) .halo{opacity:.5}
+.pin text{fill:white;paint-order:stroke;stroke:#123049;stroke-width:5;stroke-linejoin:round;font-size:23px;font-weight:650}
+.pin .clock{font-size:18px;fill:#d6eafe}
+.pin-info{position:relative;color:#e4efff;font-size:13px;margin:0 0 11px}
+.mist{animation:drift 4s ease-out both}
+@keyframes drift{from{opacity:0;transform:translateX(-125px)}45%{opacity:1}to{opacity:.66;transform:translateX(10px)}}
+@media(prefers-reduced-motion:reduce){.mist{animation:none;opacity:.66}}
+.weather{padding-bottom:8px}
 
 .weather{display:flex;gap:30px;border-top:1px solid #ffffff26;padding-top:16px}
 .weather b{display:block;font-size:21px}
