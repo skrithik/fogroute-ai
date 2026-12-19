@@ -5,7 +5,13 @@
 <div id="error" role="alert"></div>
 <section id="family" hidden aria-live="polite"></section>
 <div id="planner">
-<div class="row intro"><div><h1>Journey planner</h1><p>Check your winter connection and compare backup routes.</p></div>
+<div class="row intro"><div><h1>Journey planner</h1><label class="priority">Prioritise
+<select id="preference" form="trip" name="preference">
+<option value="balanced">Balanced</option>
+<option value="fastest">Fastest arrival</option>
+<option value="cheapest">Lowest fare</option>
+<option value="buffer">Most transfer time</option>
+</select></label></div>
 <div class="tabs"><button data-mode="clear">Clear day</button><button data-mode="fog">Simulate fog</button><button data-mode="live">Live weather</button></div></div>
 <form id="trip">
 <label>From<select name="start"><option>Delhi<option>Agra</select></label>

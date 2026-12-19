@@ -141,3 +141,15 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
  #options button{min-height:42px}
  .geo{margin:8px 0}
 }
+.priority{display:flex;align-items:center;gap:9px;font-size:13px}
+.priority select{margin:0;width:auto;font-size:14px;height:40px;font-weight:600;color:#174eac}
+@media(max-width:840px){
+ .intro>div:first-child{width:100%;justify-content:space-between}
+ .tabs{width:100%}
+ .tabs button{flex:1}
+}
+@media(max-width:520px){
+ .intro>div:first-child{flex-wrap:wrap;gap:8px}
+ .priority{width:100%;justify-content:space-between}
+ .priority select{flex:1}
+}

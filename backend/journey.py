@@ -63,7 +63,17 @@ def plan(p):
         score = offset + extra + fare/10 + 3*max(0,45-buffer)
         options.append(dict(name=name, leave=at(offset), arrival=at(offset+last+extra),
                             arrival_minutes=offset+last+extra, cost=fare, buffer=buffer, score=score))
-    options.sort(key=lambda option: option["score"])
+    # Break ties by the balanced score, then fixture order.
+    preference = p.get("preference", "balanced")
+    ranks = {
+        "balanced": lambda item: item["score"],
+        "fastest": lambda item: item["arrival_minutes"],
+        "cheapest": lambda item: item["cost"],
+        "buffer": lambda item: -item["buffer"],
+    }
+    if not isinstance(preference, str) or preference not in ranks:
+        raise ValueError()
+    options.sort(key=lambda item: (ranks[preference](item), item["score"]))
     chosen = p.get("choice") or options[0]["name"]
     pick = next((item for item in options if item["name"] == chosen), None)
     if not pick:
@@ -73,6 +83,6 @@ def plan(p):
     advice = f"{pick['name']} gives you {pick['buffer']} min to spare and reaches {end} at {pick['arrival']} IST."
     if vis is None:
         status, advice = "Unknown", "Weather unavailable. Switch to a sample scenario or retry."
-    return dict(visibility=vis, temp=temp, stamp=stamp, delay=delay, margin=margin,
+    return dict(preference=preference, visibility=vis, temp=temp, stamp=stamp, delay=delay, margin=margin,
                 status=status, options=options, pick=pick, advice=advice,
                 ready=at(delay+transfer), scheduled=at(0), expected=at(delay), connection=at(210))

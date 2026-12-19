@@ -40,6 +40,12 @@ function labels(o,i,options){
  return tags.map(name=>'<span class="tag">'+name+'</span>').join('')||'Alternative'
 }
 
+const priorityNotes={
+ balanced:'Balanced ranking weighs arrival, extra fare and transfer time.',
+ fastest:'Earliest arrival first, including next-day services.',
+ cheapest:'Lowest extra fare first.',
+ buffer:'Most time left after changing platforms first.'
+}
 function render(p,r){
  const bad=r.status!=='On track'
  const metric=(title,val)=>'<div><small>'+title+'</small><b>'+val+'</b></div>'
@@ -58,7 +64,7 @@ function render(p,r){
  <div id="why" class="note" hidden></div>
  <div class="services">
  ${unknown?'':r.options.map((o,i)=>`<div class="option ${o.name===r.pick.name?'chosen':''}"><div class="service"><b>${o.name}</b><small class="blue">${labels(o,i,r.options)}</small></div>${metric('From '+p.hub,o.leave)}${metric('To '+p.end,o.arrival)}${metric('Buffer',o.buffer+' min')}${metric('Extra','₹'+o.cost)}<button data-index="${i}" aria-pressed="${o.name===r.pick.name}" class="${o.name===r.pick.name?'primary':''}">${o.name===r.pick.name?'✓ Selected':'Choose'}</button></div>`).join('')}
- </div><small>Ranked by arrival, extra cost and transfer buffer. ${!unknown&&r.visibility<200?'Bus excluded below 200 m visibility.':''} ${key?'Family sharing on · ':''}</small>${key?'<button id="stop">Stop updates</button>':''}</section>`
+ </div><small>${priorityNotes[r.preference]} ${!unknown&&r.visibility<200?'Bus excluded below 200 m visibility.':''} ${key?'Family sharing on · ':''}</small>${key?'<button id="stop">Stop updates</button>':''}</section>`
  bindRouteMap(p,r)
  document.querySelectorAll('[data-index]').forEach(btn=>btn.onclick=()=>update({...p,choice:r.options[btn.dataset.index].name}))
  $('#explain').onclick=()=>run(async()=>{
@@ -93,6 +99,11 @@ function update(p){
 }
 function submit(next){
  if(form.reportValidity())return update({...Object.fromEntries(new FormData(form)),mode:next})
+}
+$('#preference').onchange=async()=>{
+ const previous=current?.preference||'balanced'
+ await submit(mode)
+ $('#preference').value=current?.preference||previous
 }
 form.onsubmit=e=>{e.preventDefault();submit(mode)}
 document.querySelectorAll('[data-mode]').forEach(btn=>btn.onclick=()=>submit(btn.dataset.mode))

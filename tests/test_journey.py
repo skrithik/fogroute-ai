@@ -30,3 +30,23 @@ class JourneyTests(TestCase):
     @patch("backend.journey.weather", return_value=(300,7,"test"))
     def test_tight(self, _):
         self.assertEqual(plan(dict(TRIP, mode="live", transfer=60))["status"], "Tight")
+
+    def test_priorities(self):
+        for priority, clear, fog in [
+            ("balanced", "Original train", "Intercity rail"),
+            ("fastest", "Original train", "Intercity rail"),
+            ("cheapest", "Original train", "Night train"),
+            ("buffer", "Night train", "Night train"),
+        ]:
+            for mode, expected in [("clear", clear), ("fog", fog)]:
+                with self.subTest(priority=priority, mode=mode):
+                    r = plan(dict(TRIP, mode=mode, preference=priority))
+                    self.assertEqual(r["pick"]["name"], expected)
+                    self.assertTrue(all(o["buffer"] >= 0 for o in r["options"]))
+
+    def test_manual_override(self):
+        r = plan(dict(TRIP, mode="fog", preference="cheapest", choice="Intercity rail"))
+        self.assertEqual(r["options"][0]["name"], "Night train")
+        self.assertEqual(r["pick"]["name"], "Intercity rail")
+        with self.assertRaises(ValueError):
+            plan(dict(TRIP, preference="unknown"))
