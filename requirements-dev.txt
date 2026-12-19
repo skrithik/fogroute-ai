@@ -1,2 +1,2 @@
-﻿boto3==1.45.5
+﻿boto3[crt]==1.45.5
 playwright==1.66.1
