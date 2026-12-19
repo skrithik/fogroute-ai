@@ -16,7 +16,7 @@ class PackageTests(TestCase):
         template = json.loads((folder/"template.json").read_text(encoding="utf-8-sig"))
         props = template["Resources"]["Planner"]["Properties"]
         with tempfile.TemporaryDirectory() as d, ZipFile(folder/props["CodeUri"]) as z:
-            self.assertEqual(len(z.namelist()),8)
+            self.assertEqual(len(z.namelist()),9)
             z.extractall(d)
             subprocess.run([sys.executable,"-B","-c", """
 from backend.api import handler, FILES

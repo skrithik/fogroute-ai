@@ -7,7 +7,8 @@ from .journey import plan
 from .storage import client, publish, read
 
 WEB = Path(__file__).resolve().parents[1] / "frontend"
-FILES = {"/route-map.js":("route-map.js","text/javascript"),
+FILES = {"/language.js":("language.js","text/javascript"),
+         "/route-map.js":("route-map.js","text/javascript"),
          "/":("index.html","text/html"), "/planner.js":("planner.js","text/javascript"),
          "/styles.css":("styles.css","text/css")}
 

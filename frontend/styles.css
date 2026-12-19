@@ -167,3 +167,28 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
  .track span{animation:measure .45s ease-out;transform-origin:left}
  @keyframes measure{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }
+.actions{display:flex;align-items:center;gap:10px}
+#language{width:auto;margin:0;height:41px;font-size:14px}
+html:lang(hi) body{font-family:"Nirmala UI","Noto Sans Devanagari",sans-serif;line-height:1.55}
+html:lang(hi) :is(h1,h2,button,.geo text){letter-spacing:normal}
+html:lang(hi) .pin text{stroke-width:3px}
+html:lang(hi) .timeline li{padding-block:6px}
+html:lang(hi) .timeline b{min-width:105px}
+html:lang(hi) .weather{gap:16px}
+html:lang(hi) .option{grid-template-columns:1.6fr 1.6fr 1fr .8fr auto}
+@media(max-width:1140px){
+ html:lang(hi) .option{grid-template-columns:1.4fr 1.4fr 1fr .8fr}
+ html:lang(hi) .option button{grid-column:1/-1}
+}
+@media(max-width:620px){
+ html:lang(hi) .option{grid-template-columns:1fr 1fr}
+ .actions{gap:5px}
+ #language,#share{padding:6px;font-size:13px}
+ html:lang(hi) .weather{gap:6px}
+}
+@media(max-width:380px){
+ header{height:auto;padding-block:9px;gap:5px}
+ strong{font-size:17px}
+ strong i{display:none}
+ #language,#share{font-size:12px;padding:4px}
+}
