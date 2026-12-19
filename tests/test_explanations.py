@@ -12,7 +12,7 @@ class ExplanationTests(TestCase):
         fog = dict(TRIP, mode="fog")
         self.assertIn("₹150 more and arrives 5 h 50 min earlier", explain(plan(fog))["text"])
         night = explain(plan(dict(fog, choice="Night train")))["text"]
-        self.assertIn("10 more minutes", night)
+        self.assertIn("10 min short", night)
         self.assertIn("saves ₹150 and arrives 5 h 50 min later", night)
 
     @patch.dict(os.environ, MODEL_ID="test", TABLE="Trips")

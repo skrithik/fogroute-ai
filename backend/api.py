@@ -31,7 +31,7 @@ def comparison(result):
     margin = result["margin"]
     pick = result["pick"]
     if margin < 0:
-        reason = f"You need {-margin} more minutes to catch the original train."
+        reason = f"You are {-margin} min short of the original connection."
     else:
         reason = f"The original connection leaves {margin} min after your transfer."
     if pick["name"] == "Original train":
@@ -44,13 +44,27 @@ def comparison(result):
             f"and arrives {abs(diff)//60} h {abs(diff)%60} min {'later' if diff > 0 else 'earlier'}.")
 
 
-def gemini(prompt):
+def gemini(result, facts):
+    # The model selects an applicable tip. Journey status and numbers always come from the planner.
+    tips = {"verify": "Check the operator’s departure board before travel."}
+    if result["margin"] < 0:
+        tips["rebook"] = "Check rebooking availability before cancelling your original ticket."
+    if result["pick"]["buffer"] < 30:
+        tips["transfer"] = "Check the platform and transfer route before arrival."
+    if result["pick"]["arrival"][:6] != result["expected"][:6]:
+        tips["overnight"] = "Arrange onward transport for the next day."
+    if result["visibility"] < 200:
+        tips["fog"] = "Check for further fog delays before leaving the station."
+    prompt = ("Choose the most useful next action for this simulated traveller. "
+              "Prefer a specific action over generic advice. Return only the matching ID. "
+              + facts + " " + result["advice"] + " Choices: " + json.dumps(tips))
     key = client("ssm").get_parameter(
         Name=os.environ["GEMINI_PARAMETER"], WithDecryption=True)["Parameter"]["Value"]
-    connection = HTTPSConnection("generativelanguage.googleapis.com", timeout=10)
+    connection = HTTPSConnection("generativelanguage.googleapis.com", timeout=14)
     try:
         payload = dict(contents=[dict(parts=[dict(text=prompt)])],
-                       generationConfig=dict(maxOutputTokens=512))
+                       generationConfig=dict(maxOutputTokens=512, responseMimeType='text/x.enum',
+                                             responseSchema=dict(type='STRING', enum=list(tips))))
         connection.request("POST", "/v1beta/models/gemini-3.1-flash-lite:generateContent",
                            body=json.dumps(payload),
                            headers={"Content-Type":"application/json", "x-goog-api-key":key})
@@ -63,8 +77,8 @@ def gemini(prompt):
             return None
         text = " ".join(part["text"] for part in candidate["content"]["parts"]
                         if not part.get("thought") and "text" in part).strip()
-        if text and len(text) <= 650 and key not in text:
-            return dict(source="Google Gemini", text=text)
+        if text in tips:
+            return dict(source="Google Gemini tip", text=tips[text] + " " + facts)
     finally:
         connection.close()
 
@@ -80,7 +94,7 @@ def explain(result):
                       "Keep the exact numbers and service names. Do not add facts. "
                       + facts + " " + result["advice"])
             if os.getenv("GEMINI_PARAMETER"):
-                return gemini(prompt) or dict(source="Local rules", text=facts)
+                return gemini(result, facts) or dict(source="Local rules", text=facts)
             reply = client("bedrock-runtime").converse(
                 modelId=os.environ["MODEL_ID"], messages=[dict(role="user",content=[dict(text=prompt)])],
                 inferenceConfig=dict(maxTokens=128, temperature=0))
