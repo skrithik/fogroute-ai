@@ -15,7 +15,7 @@ Built for **WeMakeDevs Winter Hacks 2026** with AWS Builder Center.
 1. **Plan a clear day.** Keep Delhi → Lucknow → Patna, leave at 04:00 IST and allow 25 minutes to change platforms. A 10:30 arrival leaves 185 minutes to spare before the 14:00 departure.
 2. **Share the trip.** Open the family view in another tab. Leave the original planner open so it can publish changes.
 3. **Simulate fog.** At 80 m visibility the model adds 195 minutes. You reach Lucknow at 13:45, but you need until 14:10 to change platforms. The timeline shows exactly where the connection breaks.
-4. **Compare the alternatives.** Choose the night train, then select **Explain choice**. The family view checks for the new arrival time every five seconds.
+4. **Compare the alternatives.** Change **Prioritise** from **Fastest arrival** to **Lowest fare** to switch from Intercity rail to the night train. Select **Explain choice**. The family view checks for the new arrival time every five seconds.
 5. **Try live weather.** Switch the interchange to Kanpur and select **Plan trip**. Select a map marker to inspect its details.
 
 | Replacement | Leaves Lucknow | Reaches Patna | Time after transfer | Extra fare |
@@ -66,8 +66,16 @@ score  = arrival + extra fare in rupees / 10 + 3 × max(0, 45 − buffer)
 
 - A negative buffer rules out a service. A buffer under 30 minutes marks a feasible original connection as tight.
 - The simulated delay is 195, 135, 60, 15 or 0 minutes for visibility below 200 m, 500 m, 1 km, 2 km or otherwise, applying the first matching threshold. The demo excludes the bus below 200 m.
-- The lowest score wins. Each ₹10 counts as one minute, and each minute below a 45-minute buffer adds three minutes to the score. **Fastest** and **Cheapest** are calculated separately across feasible options.
+- In **Balanced** mode, the lowest score wins. Each ₹10 counts as one minute, and each minute below a 45-minute buffer adds three minutes to the score. **Fastest** and **Cheapest** are calculated separately across feasible options.
 - The planner computes every fare, time and ranking. The deployed app allows up to 100 AI attempts per UTC day across users. If the model times out, returns an invalid tip or reaches the limit, the calculated comparison still works.
+
+### Preferences and risk
+
+**Fastest arrival** sorts by arrival across dates. **Lowest fare** sorts by extra cost. **Most transfer time** maximises the minutes left after changing platforms. Ties use the balanced score. Changing the preference selects the new recommendation, and you can still choose a different feasible service.
+
+The risk meter describes the **original connection**. It is a demo index, not a probability or a measure of travel safety. It adds up to 65 points as the transfer buffer falls from 60 minutes to zero, 20 as the delay grows to 195 minutes, and 15 as visibility drops from 2 km to zero. These factors overlap because the delay model uses visibility.
+
+Scores under 35 are low, 35–69 moderate and 70–99 high. A missed connection scores 100. Missing weather hides the index.
 
 ### Scope and privacy
 
