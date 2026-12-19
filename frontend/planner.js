@@ -48,16 +48,17 @@ function render(p,r){
  <section class="map"><div class="row"><h2>${p.start} → ${p.end}</h2><small>${names[p.mode]}</small></div>
  ${routeMap(p,r)}
  <div class="weather">${metric('Visibility',unknown?'—':r.visibility+' m')}${metric('Temperature',unknown?'—':r.temp+'°C')}${metric('Modelled delay',unknown?'—':'+'+r.delay+' min')}</div>
- <small>Tap a city for details · Illustrative links · Rivers by Natural Earth</small></section>
+ <small>Select a city · Illustrative links · Rivers by Natural Earth</small></section>
  <section><div class="row"><h2>Original connection</h2><span class="badge ${bad?'warn':''}">${r.status}</span></div>
  <div class="margin ${bad?'negative':''}">${unknown?'Unavailable':(r.margin>0?'+':'')+r.margin+' min'}</div>
  <p>${unknown?'Current weather could not be loaded.':r.margin<0?'Shortfall after changing platforms':'Spare time after changing platforms'}</p>
  ${timeline(p,r)}
  </section></div>
- <section id="options"><div class="row"><h2>Journey options</h2><button id="explain">✧ Explain choice</button></div>
- <p>${r.advice}</p><div id="why" class="note" hidden></div><br>
- ${unknown?'':r.options.map((o,i)=>`<div class="option ${o.name===r.pick.name?'chosen':''}"><div><b>${o.name}</b><small class="blue">${labels(o,i,r.options)}</small></div>${metric('Leaves '+p.hub,o.leave)}${metric('Arrives '+p.end,o.arrival)}${metric('Buffer',o.buffer+' min')}${metric('Extra','₹'+o.cost)}<button data-index="${i}" class="${o.name===r.pick.name?'primary':''}">${o.name===r.pick.name?'✓ Selected':'Choose'}</button></div>`).join('')}
- <small>Ranked by arrival, extra cost and transfer buffer. ${!unknown&&r.visibility<200?'Bus excluded below 200 m visibility.':''} ${key?'Family sharing on · ':''}</small>${key?'<button id="stop">Stop updates</button>':''}</section>`
+ <section id="options"><div class="row"><h2>Journey options</h2><p>${r.advice}</p><button id="explain">✧ Explain choice</button></div>
+ <div id="why" class="note" hidden></div>
+ <div class="services">
+ ${unknown?'':r.options.map((o,i)=>`<div class="option ${o.name===r.pick.name?'chosen':''}"><div class="service"><b>${o.name}</b><small class="blue">${labels(o,i,r.options)}</small></div>${metric('From '+p.hub,o.leave)}${metric('To '+p.end,o.arrival)}${metric('Buffer',o.buffer+' min')}${metric('Extra','₹'+o.cost)}<button data-index="${i}" aria-pressed="${o.name===r.pick.name}" class="${o.name===r.pick.name?'primary':''}">${o.name===r.pick.name?'✓ Selected':'Choose'}</button></div>`).join('')}
+ </div><small>Ranked by arrival, extra cost and transfer buffer. ${!unknown&&r.visibility<200?'Bus excluded below 200 m visibility.':''} ${key?'Family sharing on · ':''}</small>${key?'<button id="stop">Stop updates</button>':''}</section>`
  bindRouteMap(p,r)
  document.querySelectorAll('[data-index]').forEach(btn=>btn.onclick=()=>update({...p,choice:r.options[btn.dataset.index].name}))
  $('#explain').onclick=()=>run(async()=>{

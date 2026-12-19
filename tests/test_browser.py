@@ -40,6 +40,8 @@ class BrowserTests(TestCase):
             expect(page.locator(".option").first).to_contain_text("Fastest")
             expect(page.locator(".option").last).to_contain_text("Cheapest")
             expect(page.locator(".mist")).to_have_count(1)
+            self.assertLessEqual(page.locator(".option").last.bounding_box()["y"] +
+                                 page.locator(".option").last.bounding_box()["height"],860)
             page.click("#explain")
             expect(page.locator("#why")).to_contain_text("10 min short")
             expect(page.locator("#why")).not_to_contain_text("Local rules")
@@ -50,6 +52,9 @@ class BrowserTests(TestCase):
             page.click("[data-index='1']")
             expect(page.locator(".timeline .finish")).to_contain_text("03:10")
             expect(family.locator("#family")).to_contain_text("Night train",timeout=10000)
+            for width in (320,360,390,768,960,1141,1280):
+                page.set_viewport_size({"width":width,"height":800})
+                self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"),width)
             page.set_viewport_size({"width":360,"height":800})
             self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
             page.select_option("[name=hub]","Kanpur")
