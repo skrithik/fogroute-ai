@@ -40,6 +40,16 @@ function labels(o,i,options){
  return tags.map(name=>'<span class="tag">'+name+'</span>').join('')||'Alternative'
 }
 
+function riskPanel(r){
+ if(!r.risk)return '<div class="risk">Risk index unavailable</div>'
+ const {score,level}=r.risk
+ return `<div class="risk" data-level="${level}">
+ <div><b>${level} risk · ${score}/100</b><small>Model index, not a probability</small></div>
+ <div class="track" role="meter" aria-label="Original connection risk index" aria-valuenow="${score}"
+ aria-valuemin="0" aria-valuemax="100" aria-valuetext="${level} risk, ${score} out of 100">
+ <span style="width:${score}%"></span></div></div>`
+}
+
 const priorityNotes={
  balanced:'Balanced ranking weighs arrival, extra fare and transfer time.',
  fastest:'Earliest arrival first, including next-day services.',
@@ -58,6 +68,7 @@ function render(p,r){
  <section><div class="row"><h2>Original connection</h2><span class="badge ${bad?'warn':''}">${r.status}</span></div>
  <div class="margin ${bad?'negative':''}">${unknown?'Unavailable':(r.margin>0?'+':'')+r.margin+' min'}</div>
  <p>${unknown?'Current weather could not be loaded.':r.margin<0?'Shortfall after changing platforms':'Spare time after changing platforms'}</p>
+ ${riskPanel(r)}
  ${timeline(p,r)}
  </section></div>
  <section id="options"><div class="row"><h2>Journey options</h2><p>${r.advice}</p><button id="explain">✧ Explain choice</button></div>

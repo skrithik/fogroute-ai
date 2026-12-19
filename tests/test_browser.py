@@ -22,6 +22,7 @@ class BrowserTests(TestCase):
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(f"http://127.0.0.1:{server.server_port}")
             expect(page.locator(".margin")).to_have_text("+185 min")
+            expect(page.get_by_role("meter")).to_have_attribute("aria-valuenow","0")
             expect(page.locator(".timeline .finish")).to_contain_text(" · 20:00")
             expect(page.locator(".pin")).to_have_count(3)
             page.get_by_role("button",name="Patna details").click()
@@ -47,6 +48,7 @@ class BrowserTests(TestCase):
             page.click("dialog button")
             page.click("[data-mode=fog]")
             expect(page.locator(".margin")).to_have_text("-10 min")
+            expect(page.get_by_role("meter")).to_have_attribute("aria-valuenow","100")
             expect(page.locator(".timeline li b")).to_have_text(
                 [re.compile(".*"+t+"$") for t in ["13:45","14:00","14:10","15:45","21:20"]])
             expect(page.locator(".option").first).to_contain_text("Fastest")
@@ -85,5 +87,7 @@ class BrowserTests(TestCase):
             with patch("backend.journey.weather",side_effect=TimeoutError):
                 page.click("form button")
                 expect(page.locator(".margin")).to_have_text("Unavailable")
+            expect(page.locator(".risk")).to_have_text("Risk index unavailable")
+            expect(page.get_by_role("meter")).to_have_count(0)
             self.assertFalse(errors)
             browser.close()

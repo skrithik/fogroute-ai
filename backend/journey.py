@@ -40,6 +40,19 @@ def conditions(mode, hub):
         return None, None, "Unavailable"
 
 
+def connection_risk(visibility, delay, margin):
+    """Illustrative 0–100 index for the original connection, not a probability."""
+    if visibility is None:
+        return None
+    # Up to 65 points for using up an hour of slack, 20 for delay, 15 for fog.
+    slack_points = round(65 * (1 - min(60, max(0, margin)) / 60))
+    delay_points = round(20 * min(1, delay / 195))
+    fog_points = round(15 * (1 - min(1, max(0, visibility) / 2000)))
+    score = 100 if margin < 0 else min(99, slack_points + delay_points + fog_points)
+    level = "High" if score >= 70 else "Moderate" if score >= 35 else "Low"
+    return dict(score=score, level=level)
+
+
 def plan(p):
     start, hub, end = p["start"], p["hub"], p["end"]
     transfer = int(p["transfer"])
@@ -83,6 +96,7 @@ def plan(p):
     advice = f"{pick['name']} gives you {pick['buffer']} min to spare and reaches {end} at {pick['arrival']} IST."
     if vis is None:
         status, advice = "Unknown", "Weather unavailable. Switch to a sample scenario or retry."
-    return dict(preference=preference, visibility=vis, temp=temp, stamp=stamp, delay=delay, margin=margin,
+    return dict(risk=connection_risk(vis, delay, margin),
+                preference=preference, visibility=vis, temp=temp, stamp=stamp, delay=delay, margin=margin,
                 status=status, options=options, pick=pick, advice=advice,
                 ready=at(delay+transfer), scheduled=at(0), expected=at(delay), connection=at(210))

@@ -153,3 +153,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
  .priority{width:100%;justify-content:space-between}
  .priority select{flex:1}
 }
+.risk{margin-top:11px;font-size:13px;color:#08765d}
+.risk[data-level=Moderate]{color:#925000}
+.risk[data-level=High]{color:#bf3d12}
+.risk:not([data-level]){color:#587087}
+.risk>div:first-child{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.risk small{font-size:12px}
+.track{height:7px;background:#e8eef4;border-radius:8px;margin-top:6px;overflow:hidden}
+.track span{display:block;height:100%;border-radius:8px;background:currentColor}
+.timeline{margin-top:7px}
+.timeline li{padding-block:7px}
+@media(prefers-reduced-motion:no-preference){
+ .track span{animation:measure .45s ease-out;transform-origin:left}
+ @keyframes measure{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
