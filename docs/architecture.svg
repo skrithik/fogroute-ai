@@ -1,0 +1,59 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 676" width="1200" height="676" role="img" aria-labelledby="title desc">
+<title id="title">FogRoute · Request flow</title>
+<desc id="desc">Browser requests travel through API Gateway to Lambda. Lambda stores snapshots and counters in DynamoDB, reads its key from Parameter Store and contacts Open-Meteo and Gemini.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#527193"/></marker></defs>
+<rect width="1200" height="676" rx="24" fill="#f5f8fc"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#102942">
+<text x="36" y="52" font-size="31" font-weight="700">FogRoute <tspan fill="#587089" font-weight="400"> / Request flow</tspan></text>
+<text x="1164" y="50" text-anchor="end" font-size="17" fill="#536982">AWS SAM deployment  ·  Sydney  /  ap-southeast-2</text>
+<rect x="308" y="88" width="564" height="540" fill="#e6efff" rx="22" stroke="#abc5ef"/>
+<g font-size="15" font-weight="700" letter-spacing="2" fill="#395879">
+<text x="36" y="126">BROWSERS</text><text x="337" y="126">AWS CLOUD</text><text x="924" y="126">EXTERNAL APIs</text></g>
+<g fill="none" stroke="#527193" stroke-width="2.5" marker-end="url(#arrow)">
+<path d="M258 209H338"/><path d="M258 397H284V246H338"/>
+<path d="M590 268V320"/><path d="M453 440V489"/><path d="M723 440V489"/>
+<path d="M842 352H898V249H923"/><path d="M842 405H898V500H923"/></g>
+<g transform="translate(36 160)">
+<rect width="222" height="120" rx="14" fill="white" stroke="#c3d2e4"/>
+<rect width="5" height="26" y="20" rx="2" fill="#2265dc"/>
+<text x="18" y="40" font-size="21" font-weight="700" fill="#152d47">Traveller</text>
+<text x="18" y="71" font-size="17" fill="#425c76">Plan a connection<tspan x="18" dy="23">Share a revised ETA</tspan></text></g>
+<g transform="translate(36 337)">
+<rect width="222" height="120" rx="14" fill="white" stroke="#c3d2e4"/>
+<rect width="5" height="26" y="20" rx="2" fill="#2265dc"/>
+<text x="18" y="40" font-size="21" font-weight="700" fill="#152d47">Family viewer</text>
+<text x="18" y="71" font-size="17" fill="#425c76">Read the shared trip<tspan x="18" dy="23">Poll every 5 seconds</tspan></text></g>
+<g transform="translate(338 160)">
+<rect width="504" height="108" rx="14" fill="white" stroke="#c3d2e4"/>
+<rect width="5" height="26" y="20" rx="2" fill="#2265dc"/>
+<text x="18" y="40" font-size="21" font-weight="700" fill="#152d47">Amazon API Gateway</text>
+<text x="18" y="71" font-size="17" fill="#425c76">HTTP API for pages, assets and trip requests<tspan x="18" dy="23"></tspan></text></g>
+<g transform="translate(338 320)">
+<rect width="504" height="120" rx="14" fill="#102e4c" stroke="#102e4c"/>
+<rect width="5" height="26" y="20" rx="2" fill="#61efd2"/>
+<text x="18" y="40" font-size="23" font-weight="700" fill="white">AWS Lambda   /   Python 3.13</text>
+<text x="18" y="71" font-size="17" fill="#dfedff">Serve the app and calculate transfer margins<tspan x="18" dy="23">Rank options, publish updates and select tips</tspan></text></g>
+<g transform="translate(334 489)">
+<rect width="248" height="113" rx="14" fill="white" stroke="#c3d2e4"/>
+<rect width="5" height="26" y="20" rx="2" fill="#2265dc"/>
+<text x="18" y="40" font-size="21" font-weight="700" fill="#152d47">DynamoDB</text>
+<text x="18" y="71" font-size="17" fill="#425c76">24-hour trip snapshots<tspan x="18" dy="23">Daily AI attempt count</tspan></text></g>
+<g transform="translate(598 489)">
+<rect width="248" height="113" rx="14" fill="white" stroke="#c3d2e4"/>
+<rect width="5" height="26" y="20" rx="2" fill="#2265dc"/>
+<text x="18" y="40" font-size="21" font-weight="700" fill="#152d47">Parameter Store</text>
+<text x="18" y="71" font-size="17" fill="#425c76">Encrypted Gemini key<tspan x="18" dy="23">Read by Lambda only</tspan></text></g>
+<g transform="translate(924 188)">
+<rect width="242" height="126" rx="14" fill="white" stroke="#c3d2e4"/>
+<rect width="5" height="26" y="20" rx="2" fill="#0b977e"/>
+<text x="18" y="40" font-size="21" font-weight="700" fill="#152d47">Open-Meteo</text>
+<text x="18" y="71" font-size="17" fill="#425c76">Current visibility<tspan x="18" dy="23">and temperature</tspan></text></g>
+<g transform="translate(924 437)">
+<rect width="242" height="126" rx="14" fill="white" stroke="#c3d2e4"/>
+<rect width="5" height="26" y="20" rx="2" fill="#0b977e"/>
+<text x="18" y="40" font-size="21" font-weight="700" fill="#152d47">Google Gemini</text>
+<text x="18" y="71" font-size="17" fill="#425c76">Choose a tip from<tspan x="18" dy="23">a list of valid actions</tspan></text></g>
+<g font-size="16" fill="#426080"><text x="608" y="301">Invoke</text>
+<text x="924" y="170">Live weather</text><text x="924" y="419">Explain choice</text>
+<text x="36" y="656">Arrows show requests. Lambda calculates all fares, times and rankings, even when the AI service is unavailable.</text></g>
+</g></svg>
