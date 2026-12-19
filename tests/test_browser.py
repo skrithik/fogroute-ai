@@ -40,5 +40,15 @@ class BrowserTests(TestCase):
             page.click("#stop")
             page.click("[data-mode=clear]")
             expect(page.locator(".margin")).to_have_text("+185 min")
+            with patch("backend.journey.weather",return_value=(300,8,"test")):
+                page.click("[data-mode=live]")
+                expect(page.locator(".weather")).to_contain_text("300 m")
+                page.locator(".option").last.locator("button").click()
+                expect(page.locator("#options p")).to_contain_text("Night train")
+                page.evaluate("update({...current})")
+                expect(page.locator("#options p")).to_contain_text("Night train")
+            with patch("backend.journey.weather",side_effect=TimeoutError):
+                page.click("form button")
+                expect(page.locator(".margin")).to_have_text("Unavailable")
             self.assertFalse(errors)
             browser.close()

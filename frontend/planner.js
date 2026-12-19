@@ -56,7 +56,14 @@ function render(p,r){
 }
 function update(p){
  return run(async()=>{
-   const r=await request('plan',p)
+   let r
+   try{r=await request('plan',p)}
+   catch(e){
+     if(!p.choice||p.mode!=='live')throw e
+     p={...p,choice:''}
+     r=await request('plan',p)
+     $('#error').textContent='The previous service is no longer available. Review the new selection.'
+   }
    current=p
    mode=p.mode
    document.querySelectorAll('[data-mode]').forEach(btn=>{
@@ -107,6 +114,6 @@ if(id){
 }else{
  submit(mode)
  setInterval(()=>{
-   if(mode==='live'&&!busy&&!document.hidden&&current)update({...current,choice:''})
+   if(mode==='live'&&!busy&&!document.hidden&&current)update({...current})
  },600000)
 }
