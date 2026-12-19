@@ -28,18 +28,42 @@ def reserve_request():
                                    ":one": {"N": "1"}, ":limit": {"N": "100"}})
 
 
-def comparison(result):
+HINDI_TIPS = {
+    "verify": "यात्रा से पहले प्रस्थान का समय स्टेशन के सूचना बोर्ड पर देख लें।",
+    "rebook": "पुराना टिकट रद्द करने से पहले नई सीट की उपलब्धता जाँच लें।",
+    "transfer": "पहुँचने से पहले अगले प्लेटफ़ॉर्म का नंबर और वहाँ जाने का रास्ता देख लें।",
+    "overnight": "अगले दिन स्टेशन से आगे जाने की व्यवस्था कर लें।",
+    "fog": "स्टेशन से निकलने से पहले जाँच लें कि कोहरे से और देरी तो नहीं हुई है।",
+}
+HINDI_SERVICES = {"Original train": "मूल ट्रेन", "Night train": "रात की ट्रेन",
+                  "Intercity rail": "इंटरसिटी ट्रेन", "Express bus": "एक्सप्रेस बस"}
+
+
+def comparison(result, hindi=False):
     margin = result["margin"]
     pick = result["pick"]
     if margin < 0:
         reason = f"You are {-margin} min short of the original connection."
     else:
         reason = f"The original connection leaves {margin} min after your transfer."
+    if hindi:
+        reason = (f"मूल ट्रेन पकड़ने के लिए {-margin} मिनट कम हैं।" if margin < 0
+                  else f"प्लेटफ़ॉर्म बदलने के बाद मूल ट्रेन के लिए {margin} मिनट बचेंगे।")
     if pick["name"] == "Original train":
+        if hindi:
+            return reason + " इसी ट्रेन से आप बिना अतिरिक्त किराए के सबसे पहले पहुँचेंगे।"
         return reason + " Keeping it costs nothing extra and gets you there earliest."
     other = min((o for o in result["options"] if o != pick), key=lambda o:o["score"])
     diff = pick["arrival_minutes"] - other["arrival_minutes"]
     fare = pick["cost"] - other["cost"]
+    if hindi:
+        cost = f"₹{fare} ज़्यादा खर्च होंगे" if fare > 0 else f"₹{-fare} की बचत होगी"
+        hours, minutes = divmod(abs(diff), 60)
+        duration = " ".join(part for part in (f"{hours} घंटे" if hours else "",
+                                               f"{minutes} मिनट" if minutes else "") if part)
+        direction = "बाद" if diff > 0 else "पहले"
+        return (f"{reason} {HINDI_SERVICES[other['name']]} की तुलना में "
+                f"{HINDI_SERVICES[pick['name']]} से {cost} और आप {duration} {direction} पहुँचेंगे।")
     return (f"{reason} Compared with {other['name']}, {pick['name']} "
             f"{'costs' if fare > 0 else 'saves'} ₹{abs(fare)}{' more' if fare > 0 else ''} "
             f"and arrives {abs(diff)//60} h {abs(diff)%60} min {'later' if diff > 0 else 'earlier'}.")
@@ -79,7 +103,7 @@ def gemini(result, facts):
         text = " ".join(part["text"] for part in candidate["content"]["parts"]
                         if not part.get("thought") and "text" in part).strip()
         if text in tips:
-            return dict(source="Google Gemini tip", text=tips[text] + " " + facts)
+            return dict(source="Google Gemini tip", text=tips[text] + " " + facts, tip_id=text)
     finally:
         connection.close()
 
@@ -113,7 +137,12 @@ def api(method, path, p):
         if path == "/api/share":
             return 200, publish(p,result)
         if path == "/api/explain":
-            return 200, explain(result)
+            reply = explain(result)
+            tip = HINDI_TIPS.get(reply.pop("tip_id", None), "")
+            facts = (comparison(result, hindi=True) if result["visibility"] is not None
+                     else "मौसम की जानकारी उपलब्ध नहीं है। दोबारा कोशिश करें या उदाहरण चुनें।")
+            reply["text_hi"] = (tip + " " + facts).strip()
+            return 200, reply
         return 200, result
     if method == "GET" and re.fullmatch("/api/trip/[A-Za-z0-9_-]{24}", path):
         record = read(path.split("/")[-1])

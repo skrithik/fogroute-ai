@@ -21,6 +21,11 @@ class GeminiTests(TestCase):
         _, reply = api("POST","/api/explain",dict(TRIP,mode="fog",secret="private-token"))
         self.assertEqual(reply["source"],"Google Gemini tip")
         self.assertIn("Check rebooking",reply["text"])
+        self.assertIn("नई सीट",reply["text_hi"])
+        self.assertIn("10 मिनट कम",reply["text_hi"])
+        self.assertIn("₹150",reply["text_hi"])
+        self.assertIn("5 घंटे 50 मिनट पहले",reply["text_hi"])
+        connection.return_value.request.assert_called_once()
         self.assertIn("10 min short",reply["text"])
         client.return_value.update_item.assert_called_once()
         client.return_value.get_parameter.assert_called_once_with(
@@ -40,6 +45,17 @@ class GeminiTests(TestCase):
         _, reply = api("POST","/api/explain",dict(TRIP,mode="fog"))
         self.assertEqual(reply["source"],"Local rules")
         self.assertIn("10 min short",reply["text"])
+
+    def test_hindi_comparison_without_ai(self, client, connection):
+        with patch.dict(os.environ, GEMINI_PARAMETER="", MODEL_ID=""):
+            _, reply = api("POST","/api/explain",dict(TRIP,mode="fog",preference="cheapest"))
+            self.assertIn("₹150 की बचत",reply["text_hi"])
+            self.assertIn("5 घंटे 50 मिनट बाद",reply["text_hi"])
+            self.assertIn("बिना अतिरिक्त",api("POST","/api/explain",TRIP)[1]["text_hi"])
+            with patch("backend.journey.weather",side_effect=TimeoutError):
+                _, offline = api("POST","/api/explain",dict(TRIP,mode="live"))
+                self.assertIn("उपलब्ध नहीं", offline["text_hi"])
+        connection.assert_not_called()
 
     def test_rate_limit(self, client, connection):
         client.return_value.get_parameter.return_value = {"Parameter":{"Value":"test-secret"}}
