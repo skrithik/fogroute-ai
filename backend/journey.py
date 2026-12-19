@@ -53,7 +53,7 @@ def plan(p):
                   if vis is not None and vis < limit), 0)
 
     def at(offset):
-        return (depart + timedelta(minutes=first+offset)).strftime("%d %b � %H:%M")
+        return (depart + timedelta(minutes=first+offset)).strftime("%d %b · %H:%M")
 
     options = []
     for name, offset, extra, fare in SERVICES:

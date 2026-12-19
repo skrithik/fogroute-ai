@@ -22,6 +22,7 @@ class BrowserTests(TestCase):
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(f"http://127.0.0.1:{server.server_port}")
             expect(page.locator(".margin")).to_have_text("+185 min")
+            expect(page.locator(".timeline .finish")).to_contain_text(" · 20:00")
             expect(page.locator(".pin")).to_have_count(3)
             page.get_by_role("button",name="Patna details").click()
             expect(page.locator(".pin-info")).to_contain_text("ETA")
