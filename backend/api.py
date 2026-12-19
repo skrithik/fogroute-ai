@@ -10,20 +10,58 @@ FILES = {"/":("index.html","text/html"), "/planner.js":("planner.js","text/javas
          "/styles.css":("styles.css","text/css")}
 
 
+def reserve_request():
+    """Count attempts atomically across all Lambda instances, resetting at UTC midnight."""
+    table = os.getenv("TABLE")
+    if not table:
+        return
+    import time
+    day = int(time.time()) // 86400
+    client("dynamodb").update_item(
+        TableName=table, Key={"id": {"S": f"usage-{day}"}},
+        UpdateExpression="SET #expiry = :expiry ADD attempts :one",
+        ConditionExpression="attribute_not_exists(attempts) OR attempts < :limit",
+        ExpressionAttributeNames={"#expiry": "ttl"},
+        ExpressionAttributeValues={":expiry": {"N": str((day+2)*86400)},
+                                   ":one": {"N": "1"}, ":limit": {"N": "100"}})
+
+
+def comparison(result):
+    margin = result["margin"]
+    pick = result["pick"]
+    if margin < 0:
+        reason = f"You need {-margin} more minutes to catch the original train."
+    else:
+        reason = f"The original connection leaves {margin} min after your transfer."
+    if pick["name"] == "Original train":
+        return reason + " Keeping it costs nothing extra and gets you there earliest."
+    other = min((o for o in result["options"] if o != pick), key=lambda o:o["score"])
+    diff = pick["arrival_minutes"] - other["arrival_minutes"]
+    fare = pick["cost"] - other["cost"]
+    return (f"{reason} Compared with {other['name']}, {pick['name']} "
+            f"{'costs' if fare > 0 else 'saves'} ₹{abs(fare)}{' more' if fare > 0 else ''} "
+            f"and arrives {abs(diff)//60} h {abs(diff)%60} min {'later' if diff > 0 else 'earlier'}.")
+
+
 def explain(result):
-    if os.getenv("MODEL_ID") and result["visibility"] is not None:
+    if result["visibility"] is None:
+        return dict(source="Local rules", text=result["advice"])
+    facts = comparison(result)
+    if os.getenv("MODEL_ID"):
         try:
-            prompt = ("Explain the selected simulated connection in two sentences. "
-                      "Include extra cost and buffer. Use only these facts. " + json.dumps(result))
+            reserve_request()
+            prompt = ("Explain this simulated choice in two short plain-text sentences. "
+                      "Keep the exact numbers and service names. Do not add facts. "
+                      + facts + " " + result["advice"])
             reply = client("bedrock-runtime").converse(
                 modelId=os.environ["MODEL_ID"], messages=[dict(role="user",content=[dict(text=prompt)])],
-                inferenceConfig=dict(maxTokens=160))
-            return dict(source="Amazon Bedrock", text=reply["output"]["message"]["content"][0]["text"])
-        except Exception:
-            print("Bedrock unavailable, using local explanation")
-    pick = result["pick"]
-    extra = f" Extra fare ₹{pick['cost']}. Original margin {result['margin']} min."
-    return dict(source="Local rules", text=result["advice"] + (extra if result["visibility"] is not None else ""))
+                inferenceConfig=dict(maxTokens=128, temperature=0))
+            text = reply["output"]["message"]["content"][0]["text"].strip()
+            if text and reply.get("stopReason", "end_turn") == "end_turn":
+                return dict(source="Amazon Bedrock", text=text)
+        except Exception as exc:
+            print("Bedrock fallback:", type(exc).__name__)
+    return dict(source="Local rules", text=facts)
 
 
 def api(method, path, p):

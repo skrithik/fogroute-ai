@@ -53,7 +53,7 @@ def plan(p):
                   if vis is not None and vis < limit), 0)
 
     def at(offset):
-        return (depart + timedelta(minutes=first+offset)).strftime("%d %b · %H:%M")
+        return (depart + timedelta(minutes=first+offset)).strftime("%d %b � %H:%M")
 
     options = []
     for name, offset, extra, fare in SERVICES:
@@ -62,7 +62,7 @@ def plan(p):
             continue
         score = offset + extra + fare/10 + 3*max(0,45-buffer)
         options.append(dict(name=name, leave=at(offset), arrival=at(offset+last+extra),
-                            cost=fare, buffer=buffer, score=score))
+                            arrival_minutes=offset+last+extra, cost=fare, buffer=buffer, score=score))
     options.sort(key=lambda option: option["score"])
     chosen = p.get("choice") or options[0]["name"]
     pick = next((item for item in options if item["name"] == chosen), None)
