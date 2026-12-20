@@ -4,7 +4,11 @@
 
 [Open the live demo](https://s77r74pbn0.execute-api.ap-southeast-2.amazonaws.com/) · [Architecture](#architecture) · [Run locally](#run-locally) · [Deploy on AWS](docs/deployment.md)
 
-Built for **WeMakeDevs Winter Hacks 2026** with AWS Builder Center.
+Built for **WeMakeDevs Winter Hacks 2026**.
+
+A train that arrives 15 minutes before the next departure looks like a valid connection. If it takes 25 minutes to change platforms, the traveller is already 10 minutes short. FogRoute accounts for that transfer, filters out unreachable services and compares the remaining options by arrival time and extra fare.
+
+**How AWS fits.** API Gateway routes requests to a Python Lambda function in Sydney. Lambda calculates the journey and saves shared arrival times in DynamoDB. The family view checks for changes every five seconds. AWS SAM defines the [infrastructure](infrastructure/template.json).
 
 ![Delhi to Patna via Lucknow in dense fog. The traveller is ten minutes short and has two replacement trains.](docs/screenshots/fog-disruption.png)
 
@@ -20,11 +24,11 @@ Choose **हिन्दी** in the header to switch languages without losing t
 
 ## Try the winter journey
 
-1. **Plan a clear day.** Keep Delhi → Lucknow → Patna, leave at 04:00 IST and allow 25 minutes to change platforms. A 10:30 arrival leaves 185 minutes to spare before the 14:00 departure.
-2. **Share the trip.** Open the family view in another tab. Leave the original planner open so it can publish changes.
+1. **Plan a clear day.** Select **Clear day** and **Fastest arrival**. Keep Delhi → Lucknow → Patna, leave at 04:00 IST and allow 25 minutes to change platforms. Select **Plan trip**. A 10:30 arrival leaves 185 minutes to spare before the 14:00 departure.
+2. **Share the trip.** Select **Share trip**, then **Open family view** in another tab. Leave the original planner open so it can publish changes.
 3. **Simulate fog.** At 80 m visibility the model adds 195 minutes. You reach Lucknow at 13:45, but you need until 14:10 to change platforms. The timeline shows exactly where the connection breaks.
 4. **Compare the alternatives.** Change **Prioritise** from **Fastest arrival** to **Lowest fare** to switch from Intercity rail to the night train. Select **Explain choice**. The family view checks for the new arrival time every five seconds.
-5. **Try live weather.** Switch the interchange to Kanpur and select **Plan trip**. Select a map marker to inspect its details.
+5. **Try live weather.** Select **Live weather**, change the interchange to Kanpur and select **Plan trip**. Select a map marker to inspect its details.
 
 | Replacement | Leaves Lucknow | Reaches Patna | Time after transfer | Extra fare |
 | --- | --- | --- | --- | --- |
@@ -81,7 +85,7 @@ score  = arrival + extra fare in rupees / 10 + 3 × max(0, 45 − buffer)
 
 **Fastest arrival** sorts by arrival across dates. **Lowest fare** sorts by extra cost. **Most transfer time** maximises the minutes left after changing platforms. Ties use the balanced score. Changing the preference selects the new recommendation, and you can still choose a different feasible service.
 
-The risk meter describes the **original connection**. It is a demo index, not a probability or a measure of travel safety. It adds up to 65 points as the transfer buffer falls from 60 minutes to zero, 20 as the delay grows to 195 minutes, and 15 as visibility drops from 2 km to zero. These factors overlap because the delay model uses visibility.
+The risk meter describes the **original connection**. Its score is an illustrative index. It cannot predict the probability of a missed train or assess travel safety. It adds up to 65 points as the transfer buffer falls from 60 minutes to zero, 20 as the delay grows to 195 minutes, and 15 as visibility drops from 2 km to zero. These factors overlap because the delay model uses visibility.
 
 Scores under 35 are low, 35–69 moderate and 70–99 high. A missed connection scores 100. Missing weather hides the index.
 
