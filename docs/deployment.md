@@ -1,6 +1,6 @@
-﻿# Deploy and verify FogRoute on AWS
+# Deploy and verify FogRoute on AWS
 
-The demo runs in Sydney (`ap-southeast-2`). A new deployment creates a public endpoint and may consume AWS credits. Use a dedicated account or sandbox and review proposed changes before accepting them.
+The demo stack is deployed in Sydney (`ap-southeast-2`). A new deployment creates a public endpoint and may consume AWS credits. Use a dedicated account or sandbox and review proposed changes before accepting them.
 
 ## Build and deploy
 
@@ -39,7 +39,7 @@ Only enable this after the parameter exists. To disable Gemini, repeat the deplo
 
 ## Cleanup
 
-After judging, if the deployment is no longer needed, review the stack and any trip data you want to retain before running the following command. Deleting the stack can delete the trip table and removes the public demo.
+Deleting the stack removes the public endpoint and can delete the trip table. Back up any required records before removing the stack.
 
 ```powershell
 sam delete --stack-name fogroute-demo --region ap-southeast-2 --profile fogroute
