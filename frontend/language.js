@@ -1,4 +1,5 @@
-﻿const hindi = {
+﻿// FogRoute AI
+const hindi = {
   "Journey planner": "यात्रा की योजना",
   "↗   Share trip": "↗ यात्रा साझा करें",
   "Prioritise": "प्राथमिकता",

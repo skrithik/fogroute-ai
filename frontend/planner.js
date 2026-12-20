@@ -1,4 +1,5 @@
-﻿const $=s=>document.querySelector(s), form=$('#trip'), results=$('#results')
+﻿// FogRoute AI
+const $=s=>document.querySelector(s), form=$('#trip'), results=$('#results')
 let latest,sharedView,explanation
 let current, key, busy=false, mode='clear'
 const names={clear:'Clear day · Sample',fog:'Dense fog · Simulation',live:'Live weather'}

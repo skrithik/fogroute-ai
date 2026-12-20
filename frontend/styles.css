@@ -1,4 +1,5 @@
-﻿*{box-sizing:border-box}
+﻿/* FogRoute AI */
+*{box-sizing:border-box}
 body{margin:0;background:#f4f6f9;color:#152d47;font:15px/1.45 "Segoe UI",sans-serif}
 main,header{max-width:1220px;margin:auto;padding:0 28px}
 header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}

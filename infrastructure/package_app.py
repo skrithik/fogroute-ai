@@ -1,4 +1,5 @@
-﻿"""Bundle only the web assets and Lambda code. Run from the repository root."""
+﻿# FogRoute AI
+"""Bundle only the web assets and Lambda code. Run from the repository root."""
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 

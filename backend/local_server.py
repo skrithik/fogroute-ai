@@ -1,4 +1,5 @@
-﻿from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+﻿# FogRoute AI
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from .api import handler
 
 
