@@ -2,7 +2,7 @@
 
 **Can you still make your connection in dense fog?** FogRoute shows how much time you have after changing platforms, compares the next available services and gives family members a link to your revised arrival time.
 
-[Open the live demo](https://s77r74pbn0.execute-api.ap-southeast-2.amazonaws.com/) · [Architecture](#architecture) · [Run locally](#run-locally) · [Deploy on AWS](docs/deployment.md)
+[Watch the demo on YouTube](https://youtu.be/1NPE0zHO4Fc) · [Open the live demo](https://s77r74pbn0.execute-api.ap-southeast-2.amazonaws.com/) · [Architecture](#architecture) · [Run locally](#run-locally) · [Deploy on AWS](docs/deployment.md)
 
 Built for **WeMakeDevs Winter Hacks 2026**.
 
