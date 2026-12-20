@@ -2,7 +2,7 @@
 
 **Can you still make your connection in dense fog?** FogRoute shows how much time you have after changing platforms, compares the next available services and gives family members a link to your revised arrival time.
 
-[Open the live demo](https://s77r74pbn0.execute-api.ap-southeast-2.amazonaws.com/) · [Architecture](#architecture) · [Run locally](#run-locally) · [Deploy on AWS](docs/rehearsal.md)
+[AWS demo (paused)](https://s77r74pbn0.execute-api.ap-southeast-2.amazonaws.com/) · [Architecture](#architecture) · [Run locally](#run-locally) · [Deploy on AWS](docs/rehearsal.md)
 
 Built for **WeMakeDevs Winter Hacks 2026** with AWS Builder Center.
 
@@ -109,6 +109,12 @@ Open [localhost on port 8765](http://127.0.0.1:8765/). Keep the terminal running
 The [test suite](tests/) checks transfer arithmetic, invalid input, midnight arrivals, weather failures, sharing permissions, model fallbacks, responsive browser behaviour and the Lambda package. It builds `build/fogroute.zip` and uses simulated cloud responses.
 
 For deployment, optional Gemini setup, cost controls and cleanup, follow the [AWS guide](docs/rehearsal.md).
+
+## AI assistance and credits
+
+OpenAI Codex assisted with planning, implementation, debugging, Hindi localisation, testing, AWS deployment and documentation. Google Gemini selects a travel tip at runtime. Python calculates the risk index, ranks feasible services and computes all time and fare comparisons.
+
+See [third-party credits and usage terms](docs/credits.md) for the map, weather data, software and hosted APIs.
 
 ## Future work
 
